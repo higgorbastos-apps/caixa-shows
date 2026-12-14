@@ -2,243 +2,145 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#111827">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Caixa dos Shows</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, sans-serif; background: #111827; color: #f3f4f6; padding-bottom: 80px; }
-header { padding: 16px; background: #1f2937; font-size: 20px; font-weight: 700; }
-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #1f2937; border-top: 1px solid #374151; }
-nav button { flex: 1; padding: 16px 0; background: none; border: none; color: #9ca3af; font-size: 15px; }
-nav button.on { color: #fbbf24; font-weight: 700; }
-section { display: none; padding: 16px; }
-section.on { display: block; }
-input, select { width: 100%; padding: 14px; margin: 6px 0; border-radius: 10px; border: 1px solid #374151; background: #1f2937; color: #f3f4f6; font-size: 17px; }
-.btn { width: 100%; padding: 16px; margin-top: 8px; border: none; border-radius: 10px; background: #fbbf24; color: #111827; font-size: 18px; font-weight: 700; }
-.btn.sec { background: #374151; color: #f3f4f6; }
-.card { background: #1f2937; border-radius: 12px; padding: 14px; margin: 10px 0; }
-.linha { display: flex; justify-content: space-between; padding: 6px 0; }
-.grande { font-size: 28px; font-weight: 800; }
-.verde { color: #34d399; }
-.verm { color: #f87171; }
-.peq { color: #9ca3af; font-size: 14px; }
-.del { background: none; border: none; color: #f87171; font-size: 18px; }
-h2 { margin: 12px 0 6px; font-size: 17px; color: #fbbf24; }
-</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<header>Caixa dos Shows</header>
 
-<section id="tela-gastos" class="on">
-  <h2>Lançar gasto</h2>
-  <input id="g-valor" type="number" inputmode="decimal" step="0.01" placeholder="Valor (R$)">
-  <input id="g-desc" type="text" placeholder="O que foi? (ex: bateria 9V)">
-  <select id="g-cat">
-    <option>Encordoamento</option>
-    <option>Equipamento</option>
-    <option>Transporte</option>
-    <option>Outros</option>
-  </select>
-  <button class="btn" onclick="addGasto()">Lançar gasto</button>
-  <h2>Gastos pendentes</h2>
-  <div id="lista-gastos"></div>
-</section>
+<header class="app-header">
+  <h1>🎵 Caixa dos Shows</h1>
+</header>
 
-<section id="tela-shows">
-  <h2>Novo show</h2>
-  <input id="s-data" type="date">
-  <input id="s-local" type="text" placeholder="Local">
-  <input id="s-cache" type="number" inputmode="decimal" step="0.01" placeholder="Cachê (R$)">
-  <input id="s-horas" type="number" inputmode="decimal" step="0.5" placeholder="Duração em horas">
-  <button class="btn" onclick="addShow()">Salvar show</button>
-  <h2>Shows</h2>
-  <div id="lista-shows"></div>
-</section>
+<main id="view-container">
 
-<section id="tela-resumo">
-  <div id="resumo"></div>
-  <h2>Backup</h2>
-  <button class="btn sec" onclick="exportar()">Exportar backup</button>
-  <input id="arq" type="file" accept=".json" style="display:none" onchange="importar(event)">
-  <button class="btn sec" onclick="document.getElementById('arq').click()">Importar backup</button>
-</section>
+  <!-- ============ PAINEL ============ -->
+  <section id="view-painel" class="view">
+    <div class="cards">
+      <div class="card card-in">
+        <span class="card-label">Recebido este mês</span>
+        <span class="card-value" id="dash-in">R$ 0,00</span>
+      </div>
+      <div class="card card-out">
+        <span class="card-label">Gasto este mês</span>
+        <span class="card-value" id="dash-out">R$ 0,00</span>
+      </div>
+      <div class="card card-balance">
+        <span class="card-label">Saldo do mês</span>
+        <span class="card-value" id="dash-balance">R$ 0,00</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Cachês a receber</span>
+        <span class="card-value" id="dash-pending-in">R$ 0,00</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Despesas a pagar</span>
+        <span class="card-value" id="dash-pending-out">R$ 0,00</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Shows realizados no mês</span>
+        <span class="card-value" id="dash-shows-count">0</span>
+      </div>
+    </div>
+    <div class="next-show" id="dash-next-show"></div>
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="openExpenseForm()">+ Nova despesa</button>
+      <button class="btn btn-primary" onclick="openShowForm()">+ Novo show</button>
+    </div>
+  </section>
 
-<nav>
-  <button id="b-gastos" class="on" onclick="ir('gastos')">Gastos</button>
-  <button id="b-shows" onclick="ir('shows')">Shows</button>
-  <button id="b-resumo" onclick="ir('resumo')">Resumo</button>
+  <!-- ============ GASTOS ============ -->
+  <section id="view-gastos" class="view hidden">
+    <div class="section-head">
+      <h2>Gastos</h2>
+      <button class="btn btn-primary" onclick="openExpenseForm()">+ Nova despesa</button>
+    </div>
+    <div id="expense-list" class="item-list"></div>
+  </section>
+
+  <!-- ============ SHOWS ============ -->
+  <section id="view-shows" class="view hidden">
+    <div class="section-head">
+      <h2>Shows</h2>
+      <button class="btn btn-primary" onclick="openShowForm()">+ Novo show</button>
+    </div>
+    <div id="show-list" class="item-list"></div>
+  </section>
+
+  <!-- ============ RELATÓRIOS ============ -->
+  <section id="view-relatorios" class="view hidden">
+    <div class="report-tabs">
+      <button class="rtab active" data-rtab="mensal" onclick="switchReportTab('mensal')">Mensal</button>
+      <button class="rtab" data-rtab="anual" onclick="switchReportTab('anual')">Anual</button>
+      <button class="rtab" data-rtab="backup" onclick="switchReportTab('backup')">Backup</button>
+    </div>
+
+    <div id="rtab-mensal">
+      <div class="picker-row">
+        <select id="report-month"></select>
+        <select id="report-year"></select>
+      </div>
+      <div class="cards" id="month-report-cards"></div>
+      <h3 class="sub">Entradas do mês</h3>
+      <div id="month-in-list" class="item-list compact"></div>
+      <h3 class="sub">Saídas do mês</h3>
+      <div id="month-out-list" class="item-list compact"></div>
+    </div>
+
+    <div id="rtab-anual" class="hidden">
+      <div class="picker-row">
+        <select id="report-year-only"></select>
+      </div>
+      <div class="cards" id="year-report-cards"></div>
+      <h3 class="sub">Receitas × Despesas × Resultado (12 meses)</h3>
+      <canvas id="year-chart" width="640" height="320"></canvas>
+    </div>
+
+    <div id="rtab-backup" class="hidden">
+      <div class="backup-box">
+        <h3 class="sub">Backup dos dados</h3>
+        <p class="hint">Exporte um arquivo JSON com todos os registros. Guarde-o em local seguro.</p>
+        <button class="btn btn-primary" onclick="exportBackupFile()">⬇ Exportar backup (JSON)</button>
+        <hr>
+        <p class="hint">Importar substitui <strong>todos</strong> os dados atuais. A estrutura do arquivo é validada antes.</p>
+        <input type="file" id="import-file" accept=".json,application/json" class="file-input">
+        <button class="btn btn-danger" onclick="importBackupFile()">⬆ Importar backup</button>
+        <p class="hint" id="import-status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ NAVEGAÇÃO INFERIOR ============ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="painel" onclick="switchView('painel')">🏠<span>Painel</span></button>
+  <button class="nav-btn" data-view="gastos" onclick="switchView('gastos')">💸<span>Gastos</span></button>
+  <button class="nav-btn" data-view="shows" onclick="switchView('shows')">🎤<span>Shows</span></button>
+  <button class="nav-btn" data-view="relatorios" onclick="switchView('relatorios')">📊<span>Relatórios</span></button>
 </nav>
-<script>
-var KEY = 'caixa-shows-v1';
-var db = JSON.parse(localStorage.getItem(KEY) || '{"gastos":[],"shows":[]}');
 
-function salvar() { localStorage.setItem(KEY, JSON.stringify(db)); }
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-function brl(n) { return (n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-function hoje() {
-  var d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 10);
-}
-function fmtData(s) { return s.split('-').reverse().join('/'); }
+<!-- ============ MODAL GENÉRICO ============ -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
 
-function ir(nome) {
-  ['gastos', 'shows', 'resumo'].forEach(function (n) {
-    document.getElementById('tela-' + n).classList.toggle('on', n === nome);
-    document.getElementById('b-' + n).classList.toggle('on', n === nome);
-  });
-  render();
-}
+<div id="toast" class="toast hidden"></div>
 
-function proximoShow() {
-  var h = hoje();
-  var futuros = db.shows.filter(function (s) { return !s.fechado && s.data >= h; });
-  futuros.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
-  return futuros[0] || null;
-}
-
-function addGasto() {
-  var valor = parseFloat(document.getElementById('g-valor').value);
-  var desc = document.getElementById('g-desc').value.trim();
-  var cat = document.getElementById('g-cat').value;
-  if (!valor || valor <= 0) { alert('Digite o valor.'); return; }
-  db.gastos.push({ id: uid(), data: hoje(), valor: valor, desc: desc || cat, cat: cat, showId: null });
-  salvar();
-  document.getElementById('g-valor').value = '';
-  document.getElementById('g-desc').value = '';
-  render();
-}
-
-function delGasto(id) {
-  if (!confirm('Apagar este gasto?')) return;
-  db.gastos = db.gastos.filter(function (g) { return g.id !== id; });
-  salvar();
-  render();
-}
-
-function addShow() {
-  var data = document.getElementById('s-data').value;
-  var local = document.getElementById('s-local').value.trim();
-  var cache = parseFloat(document.getElementById('s-cache').value);
-  var horas = parseFloat(document.getElementById('s-horas').value) || 0;
-  if (!data || !local || isNaN(cache)) { alert('Preencha data, local e cachê.'); return; }
-  db.shows.push({ id: uid(), data: data, local: local, cache: cache, horas: horas, fechado: false });
-  salvar();
-  document.getElementById('s-local').value = '';
-  document.getElementById('s-cache').value = '';
-  document.getElementById('s-horas').value = '';
-  render();
-}
-
-function delShow(id) {
-  if (!confirm('Apagar este show? Os gastos dele voltam para pendentes.')) return;
-  db.gastos.forEach(function (g) { if (g.showId === id) g.showId = null; });
-  db.shows = db.shows.filter(function (s) { return s.id !== id; });
-  salvar();
-  render();
-}
-
-function fecharShow(id) {
-  var s = db.shows.find(function (x) { return x.id === id; });
-  if (!s) return;
-  if (!confirm('Fechar o show e levar os gastos pendentes para ele?')) return;
-  db.gastos.forEach(function (g) { if (!g.showId) g.showId = id; });
-  s.fechado = true;
-  salvar();
-  render();
-}
-
-function gastosDoShow(id) {
-  return db.gastos.filter(function (g) { return g.showId === id; });
-}
-function soma(lista) {
-  return lista.reduce(function (t, g) { return t + g.valor; }, 0);
-}
-function render() {
-  /* Gastos pendentes */
-  var pend = db.gastos.filter(function (g) { return !g.showId; });
-  var h = '<div class="card"><div class="linha"><span>Total pendente</span><b class="verm">' + brl(soma(pend)) + '</b></div></div>';
-  pend.slice().reverse().forEach(function (g) {
-    h += '<div class="card"><div class="linha"><span>' + g.desc + '</span><b>' + brl(g.valor) + '</b></div>' +
-      '<div class="linha"><span class="peq">' + g.cat + ' · ' + fmtData(g.data) + '</span>' +
-      '<button class="del" onclick="delGasto(\'' + g.id + '\')">✕</button></div></div>';
-  });
-  if (!pend.length) h += '<p class="peq">Nenhum gasto pendente.</p>';
-  document.getElementById('lista-gastos').innerHTML = h;
-
-  /* Lista de shows */
-  var shows = db.shows.slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
-  var hs = '';
-  shows.forEach(function (s) {
-    var gs = soma(gastosDoShow(s.id));
-    var info = s.fechado ? 'Fechado · gastos ' + brl(gs) + ' · líquido ' + brl(s.cache - gs) : 'Em aberto';
-    hs += '<div class="card"><div class="linha"><b>' + s.local + '</b><b>' + brl(s.cache) + '</b></div>' +
-      '<div class="linha"><span class="peq">' + fmtData(s.data) + ' · ' + info + '</span>' +
-      '<button class="del" onclick="delShow(\'' + s.id + '\')">✕</button></div></div>';
-  });
-  if (!shows.length) hs = '<p class="peq">Nenhum show cadastrado.</p>';
-  document.getElementById('lista-shows').innerHTML = hs;
-
-  /* Resumo do próximo show */
-  var p = proximoShow();
-  var r = '';
-  if (p) {
-    var total = soma(pend);
-    var liq = p.cache - total;
-    var porHora = p.horas > 0 ? liq / p.horas : 0;
-    r += '<h2>Próximo show</h2><div class="card">' +
-      '<div class="linha"><b>' + p.local + '</b><span class="peq">' + fmtData(p.data) + '</span></div>' +
-      '<div class="linha"><span>Cachê</span><b>' + brl(p.cache) + '</b></div>' +
-      '<div class="linha"><span>Gastos pendentes</span><b class="verm">- ' + brl(total) + '</b></div><hr>' +
-      '<div class="linha"><span>Líquido</span><span class="grande ' + (liq >= 0 ? 'verde' : 'verm') + '">' + brl(liq) + '</span></div>' +
-      (p.horas > 0 ? '<div class="linha"><span class="peq">Por hora</span><span class="peq">' + brl(porHora) + '</span></div>' : '') +
-      '</div><button class="btn" onclick="fecharShow(\'' + p.id + '\')">Fechar show e descontar gastos</button>';
-  } else {
-    r += '<div class="card"><p>Sem próximo show cadastrado.</p><p class="peq">Cadastre na aba Shows. Gastos pendentes: ' + brl(soma(pend)) + '</p></div>';
-  }
-
-  /* Totais gerais */
-  var fech = db.shows.filter(function (s) { return s.fechado; });
-  var rec = fech.reduce(function (t, s) { return t + s.cache; }, 0);
-  var cus = soma(db.gastos.filter(function (g) { return g.showId; }));
-  r += '<h2>Shows fechados</h2><div class="card">' +
-    '<div class="linha"><span>Shows</span><b>' + fech.length + '</b></div>' +
-    '<div class="linha"><span>Receita</span><b>' + brl(rec) + '</b></div>' +
-    '<div class="linha"><span>Gastos</span><b class="verm">' + brl(cus) + '</b></div>' +
-    '<div class="linha"><span>Lucro</span><b class="verde">' + brl(rec - cus) + '</b></div>' +
-    (fech.length ? '<div class="linha"><span class="peq">Lucro médio por show</span><span class="peq">' + brl((rec - cus) / fech.length) + '</span></div>' : '') +
-    '</div>';
-  document.getElementById('resumo').innerHTML = r;
-}
-
-function exportar() {
-  var blob = new Blob([JSON.stringify(db)], { type: 'application/json' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'caixa-shows-backup-' + hoje() + '.json';
-  a.click();
-}
-
-function importar(ev) {
-  var f = ev.target.files[0];
-  if (!f) return;
-  var rd = new FileReader();
-  rd.onload = function () {
-    try {
-      var d = JSON.parse(rd.result);
-      if (!d.gastos || !d.shows) throw 1;
-      if (!confirm('Isso substitui os dados atuais. Continuar?')) return;
-      db = d;
-      salvar();
-      render();
-    } catch (e) { alert('Arquivo inválido.'); }
-  };
-  rd.readAsText(f);
-}
-
-document.getElementById('s-data').value = hoje();
-render();
-</script>
+<script src="js/finance.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
 </body>
-</html>s
+</html>
